@@ -224,9 +224,12 @@ fetch-kernel:
 	$(CURL) $(CURL_FLAGS) --output $(kernel_archive) 'https://github.com/Shen-Language/shen-sources/releases/download/shen-$(shenversion)/$(kernel_archive)'
 	sh scripts/verify-sha256.sh "$(kernel_sha256)" "$(kernel_archive)"
 	tar xzf $(kernel_archive)
-	# Drop sources and generated Scheme left over from another kernel.
-	rm -f $(klsources_dir)/*.kl $(compiled_dir)/*.scm
+	# Switching kernels drops the Scheme generated from the previous one. A first
+	# fetch keeps it: CI and source releases supply it precompiled.
+	if [ -f $(klsources_dir)/kernel-version ] && [ "$$(cat $(klsources_dir)/kernel-version)" != "$(shenversion)" ]; then rm -f $(compiled_dir)/*.scm; fi
+	rm -f $(klsources_dir)/*.kl
 	cp ShenOSKernel-$(shenversion)/klambda/*.kl $(klsources_dir)/
+	echo $(shenversion) > $(klsources_dir)/kernel-version
 
 .PHONY: fetch-prebuilt
 fetch-prebuilt:
