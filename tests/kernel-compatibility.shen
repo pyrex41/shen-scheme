@@ -7,7 +7,7 @@
 
 (assert-kernel-equal
   "kernel version"
-  "43.4"
+  (hd (read-file "_build/expected-kernel.shen"))
   (version))
 
 (assert-kernel-equal
