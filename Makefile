@@ -57,7 +57,10 @@ ifeq ($(os), linux)
 	linkerflags = -lm -ldl -lpthread -luuid
 endif
 
-shenversion ?= 43.7
+# Kernel to build with; a checksum for it must be listed below. Set
+# SHEN_KERNEL (or shenversion), e.g. `make fetch-kernel SHEN_KERNEL=43.4`.
+SHEN_KERNEL ?=
+shenversion ?= $(or $(SHEN_KERNEL),43.7)
 csversion ?= 10.3.0
 prebuilt_version ?= 0.26
 
@@ -221,6 +224,8 @@ fetch-kernel:
 	$(CURL) $(CURL_FLAGS) --output $(kernel_archive) 'https://github.com/Shen-Language/shen-sources/releases/download/shen-$(shenversion)/$(kernel_archive)'
 	sh scripts/verify-sha256.sh "$(kernel_sha256)" "$(kernel_archive)"
 	tar xzf $(kernel_archive)
+	# Drop sources and generated Scheme left over from another kernel.
+	rm -f $(klsources_dir)/*.kl $(compiled_dir)/*.scm
 	cp ShenOSKernel-$(shenversion)/klambda/*.kl $(klsources_dir)/
 
 .PHONY: fetch-prebuilt
@@ -242,6 +247,8 @@ precompile:
 .PHONY: test-shen
 test-shen: $(exe) $(runtime_artifacts)
 	./$(exe) script scripts/run-shen-tests.shen
+	mkdir -p _build
+	printf '"%s"\n' '$(shenversion)' > _build/expected-kernel.shen
 	./$(exe) script tests/kernel-compatibility.shen
 
 .PHONY: test-ppm

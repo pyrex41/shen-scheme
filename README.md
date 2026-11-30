@@ -97,6 +97,18 @@ launcher as separate units, then combines them for installation.
 To build on Windows, an environment with curl, 7zip, make, and Visual Studio
 2017 is needed. These can be installed with [Chocolatey](https://chocolatey.org/).
 
+### Choosing a kernel
+
+The default kernel is 43.7. To build with 43.4, set `SHEN_KERNEL` for every
+step, starting from `fetch-kernel`:
+
+```sh
+export SHEN_KERNEL=43.4
+make fetch-kernel fetch-prebuilt precompile-with-prebuilt
+make
+make test
+```
+
 ### Building from scratch
 
 This step is only necessary if cloning from this repository. The release tarballs
